@@ -90,6 +90,14 @@
           </div>
         </form>
 
+        <label class="criterion-row">
+          Criterion
+          <select id="criterion" name="criterion">
+            <option value="yallop">Yallop q (zones A–F)</option>
+            <option value="odeh">Odeh V (zones A–D)</option>
+          </select>
+        </label>
+
         <section class="legend" aria-label="Visibility legend">
           <div class="legend-head">
             <span id="legend-title">Yallop zones</span>
@@ -100,14 +108,6 @@
           <div class="legend-states" id="legend-states"></div>
           <p class="map-note">Map overlay uses sea-level geometry at each cell's best time. The point result uses your entered elevation.</p>
         </section>
-
-        <label class="criterion-row">
-          Criterion
-          <select id="criterion" name="criterion">
-            <option value="yallop">Yallop q (zones A–F)</option>
-            <option value="odeh">Odeh V (zones A–D)</option>
-          </select>
-        </label>
 
         <details class="method-drawer">
           <summary>Method and observing caveats</summary>

@@ -62,11 +62,19 @@ const map = L.map("map", {
 }).setView([CENTENNIAL.lat, CENTENNIAL.lng], 4);
 
 L.control.zoom({ position: "bottomright" }).addTo(map);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 8,
-  subdomains: "abcd",
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 12,
+  attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+}).addTo(map);
+
+const labelsPane = map.createPane("labels");
+labelsPane.style.zIndex = "450";
+labelsPane.style.pointerEvents = "none";
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 12,
+  pane: "labels",
+  opacity: 0.85,
+  attribution: ""
 }).addTo(map);
 
 const readout = document.querySelector<HTMLElement>("#readout")!;
