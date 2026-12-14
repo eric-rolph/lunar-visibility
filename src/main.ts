@@ -11,6 +11,7 @@ import {
   YALLOP_ZONE_COLORS
 } from "../shared/visibilityMath";
 import type { GridCell, GridResultMessage } from "./gridProtocol";
+import { SkyFinder } from "./skyFinder";
 import markerIcon2xUrl from "leaflet/dist/images/marker-icon-2x.png";
 import markerIconUrl from "leaflet/dist/images/marker-icon.png";
 import markerShadowUrl from "leaflet/dist/images/marker-shadow.png";
@@ -105,6 +106,13 @@ const legendTitle = document.querySelector<HTMLSpanElement>("#legend-title")!;
 const legendBar = document.querySelector<HTMLDivElement>("#legend-bar")!;
 const legendZones = document.querySelector<HTMLDivElement>("#legend-zones")!;
 const legendStates = document.querySelector<HTMLDivElement>("#legend-states")!;
+const skyFinder = new SkyFinder({
+  viewport: document.querySelector<HTMLElement>("#sky-viewport")!,
+  svg: document.querySelector<SVGSVGElement>("#sky-svg")!,
+  guidance: document.querySelector<HTMLElement>("#sky-guidance")!,
+  bestTimeBadge: document.querySelector<HTMLElement>("#sky-best-time")!,
+  centerButton: document.querySelector<HTMLButtonElement>("#sky-center")!
+});
 
 dateInput.value = nextCrescentDate();
 
@@ -335,6 +343,7 @@ async function samplePoint(
     hideMessage();
     currentPoint = body as VisibilityResponse;
     updateReadout(currentPoint);
+    skyFinder.update(currentPoint);
     updateMarkerPopup(currentPoint, options.openPopup === true);
     setStatus("Ready");
   } catch (error) {
@@ -344,6 +353,7 @@ async function samplePoint(
     const text = error instanceof Error ? error.message : "Unable to sample point";
     showMessage(text, "error");
     currentPoint = null;
+    skyFinder.clear(text);
     setVerdict("#475569", "!", "Point unavailable", "The point API could not be reached.");
     otherCriterion.textContent = "–";
     bestTime.textContent = "–";

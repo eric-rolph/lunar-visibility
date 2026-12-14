@@ -109,6 +109,26 @@
           <p class="map-note">Map overlay uses sea-level geometry at each cell's best time. The point result uses your entered elevation.</p>
         </section>
 
+        <section class="sky-finder" id="sky-finder" aria-label="First-person sky finder">
+          <div class="sky-head">
+            <div class="sky-title-group">
+              <span class="sky-title">Sky finder</span>
+              <span class="sky-time-badge" id="sky-best-time" title="Best viewing time">–</span>
+            </div>
+            <button id="sky-center" type="button" class="btn-ghost sky-center-btn" hidden disabled>Center</button>
+          </div>
+          <div
+            class="sky-viewport"
+            id="sky-viewport"
+            tabindex="0"
+            aria-label="Interactive horizon sky view. Drag horizontally or press Left and Right arrow keys to scan 360 degrees."
+          >
+            <svg class="sky-svg" id="sky-svg" viewBox="0 0 360 190" role="img" aria-label="Checking sky position…"></svg>
+          </div>
+          <p class="sky-guidance" id="sky-guidance">Checking sky position…</p>
+          <p class="sky-hint">Drag horizon or use ←/→ keys to look around 360°.</p>
+        </section>
+
         <details class="method-drawer">
           <summary>Method and observing caveats</summary>
           <p>
