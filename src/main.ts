@@ -128,13 +128,24 @@ const cellRenderer = L.canvas({ padding: 0.2 });
 const gridWorker = new Worker(new URL("./visibilityGrid.worker.ts", import.meta.url), { type: "module" });
 gridWorker.addEventListener("message", (event: MessageEvent<GridResultMessage>) => {
   const result = event.data;
-  if (result.type !== "grid" || result.id !== requestId) {
+  if (!result || result.type !== "grid" || result.id !== requestId) {
     return;
   }
   lastCells = result.cells;
   renderGrid();
   setStatus(result.truncated ? "Map updated (partial)" : "Map updated");
   status.title = `${result.cells.length} visibility cells rendered${result.truncated ? "; cell limit reached, zoom in for full coverage" : ""}`;
+});
+gridWorker.addEventListener("error", (event) => {
+  const detail = event.message ? `: ${event.message}` : "";
+  setStatus("Map grid error");
+  status.title = `Visibility grid worker error${detail}`;
+  showMessage("Map visibility grid encountered an error. Try zooming or reloading.", "error");
+});
+gridWorker.addEventListener("messageerror", () => {
+  setStatus("Map grid error");
+  status.title = "Visibility grid worker returned an unreadable message.";
+  showMessage("Map visibility grid could not read worker response.", "error");
 });
 
 map.on("moveend zoomend", scheduleGrid);

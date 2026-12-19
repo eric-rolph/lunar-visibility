@@ -68,4 +68,37 @@ describe("worker API", () => {
     expect(response.status).toBe(404);
     expect((await response.json()).error).toBe("not_found");
   });
+
+  it("rejects non-GET/HEAD/OPTIONS methods with 405 Method Not Allowed", async () => {
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      const response = worker.fetch(new Request("https://example.com/api/visibility", { method }));
+      expect(response.status).toBe(405);
+      expect(response.headers.get("allow")).toContain("GET");
+      expect((await response.json()).error).toBe("method_not_allowed");
+    }
+  });
+
+  it("supports HEAD requests with empty body", async () => {
+    const response = worker.fetch(
+      new Request("https://example.com/api/visibility?date=2026-03-19&lat=39.5807&lng=-104.8772", {
+        method: "HEAD"
+      })
+    );
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("");
+  });
+
+  it("rejects empty or out-of-range elevationMeters and documents bounds in OpenAPI", async () => {
+    for (const bad of ["", "   ", "-501", "9001", "abc"]) {
+      const response = get(`/api/visibility?date=2026-03-19&lat=10&lng=10&elevationMeters=${encodeURIComponent(bad)}`);
+      expect(response.status).toBe(400);
+      expect((await response.json()).error).toBe("INVALID_ELEVATIONMETERS");
+    }
+
+    const schemaRes = get("/api/openapi.json");
+    const doc = await schemaRes.json();
+    const elevParam = doc.paths["/api/visibility"].get.parameters.find((p: { name: string }) => p.name === "elevationMeters");
+    expect(elevParam.schema.minimum).toBe(-500);
+    expect(elevParam.schema.maximum).toBe(9000);
+  });
 });
