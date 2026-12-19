@@ -1,6 +1,14 @@
 # Lunar Crescent Visibility Map
 
-Cloudflare Pages + Workers app for global first-crescent visibility using Yallop q and Odeh V criteria.
+Global first-crescent lunar visibility map, First-Person Sky Finder, and point ephemeris API using the Yallop q and Odeh V criteria.
+
+Live app: **[lunar-visibility.pages.dev](https://lunar-visibility.pages.dev)**
+
+## What It Does
+
+- **Global visibility map:** Plots sea-level visibility zones across a Leaflet map using either **Yallop q** (zones A–F) or **Odeh V** (zones A–D), with non-applicable states flagged (no evening window, below visibility limit, out of model range, or unknown). Supports date stepping, jumping to the next new moon, switching criteria, and exporting the current viewport as a PNG.
+- **Point ephemeris readout:** Click the map, use browser geolocation, or enter coordinates and elevation to query `/api/visibility`. Displays both Yallop q and Odeh V verdicts, Yallop's best viewing time (sunset + 4/9 of the sunset-to-moonset lag), approximate Moon age, sunset-to-moonset window, topocentric ARCV/DAZ angles, and crescent width in arcminutes.
+- **First-Person Sky Finder:** Interactive 76°-FOV horizon view at the computed best viewing time. Draws the twilight gradient, sunset glow, 0° horizon with compass ticks, altitude gridlines, Sun azimuth/altitude marker (including a below-horizon indicator), and an oriented Moon crescent with arm's-length hand-measure guidance (fingers/fists high and degrees left or right of sunset). Drag horizontally or use `←`/`→` arrow keys (`Shift` for 15° steps) to scan 360°, and press `Home`, `0`, `Esc`, or the **Center** button to snap back to the Moon.
 
 ## Local Development
 
@@ -10,7 +18,7 @@ npm run dev:worker   # point ephemeris API on http://127.0.0.1:8787
 npm run dev          # Vite frontend on http://127.0.0.1:5173 (proxies /api)
 ```
 
-Open `http://127.0.0.1:5173`. The map defaults to Centennial, Colorado, and the date defaults to the evening after the next astronomical new moon.
+Open `http://127.0.0.1:5173`. The map defaults to Centennial, Colorado (`1777 m`), and the date defaults to the first-sighting evening of the next astronomical new moon.
 
 ## Tests and Checks
 
