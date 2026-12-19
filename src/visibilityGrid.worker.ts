@@ -1,8 +1,8 @@
 import { calculateVisibility, VisibilityError, visibilityStateForErrorCode } from "../shared/visibilityMath";
-import { longitudeSegments } from "./gridProtocol";
+import { MAX_GRID_CELLS, resolveGridPlan } from "./gridProtocol";
 import type { GridCell, GridComputeRequest, GridResultMessage } from "./gridProtocol";
 
-const MAX_CELLS = 6000;
+const MAX_CELLS = MAX_GRID_CELLS;
 const YIELD_INTERVAL_MS = 24;
 const MAX_CACHE_ENTRIES = 120_000;
 
@@ -27,32 +27,31 @@ async function computeGrid(request: GridComputeRequest): Promise<void> {
     cacheDate = request.date;
   }
 
-  const step = stepForZoom(request.zoom);
-  const south = clamp(Math.floor(request.bounds.south / step) * step, -89, 89);
-  const north = clamp(Math.ceil(request.bounds.north / step) * step, -89, 89);
-  const segments = longitudeSegments(request.bounds.west, request.bounds.east).map((segment) => ({
-    west: Math.max(-180, Math.floor(segment.west / step) * step),
-    east: Math.min(180, Math.ceil(segment.east / step) * step)
-  }));
+  const plan = resolveGridPlan(request.bounds, request.zoom, MAX_CELLS);
+  const { step, south, north, segments } = plan;
 
   const cells: GridCell[] = [];
   let truncated = false;
   let lastYield = performance.now();
 
-  outer: for (let lat = south; lat < north; lat += step) {
+  outer: for (let lat = south; lat < north - 1e-9; lat += step) {
+    const cellNorth = Math.min(89, lat + step);
+    const sampleLat = clamp((lat + cellNorth) / 2, -89.9, 89.9);
     for (const segment of segments) {
-      for (let lng = segment.west; lng < segment.east; lng += step) {
+      for (let lng = segment.west; lng < segment.east - 1e-9; lng += step) {
         if (cells.length >= MAX_CELLS) {
           truncated = true;
           break outer;
         }
 
+        const cellEast = Math.min(180, lng + step);
+        const sampleLng = clamp((lng + cellEast) / 2, -180, 180);
         cells.push({
           south: lat,
-          north: lat + step,
+          north: cellNorth,
           west: lng,
-          east: lng + step,
-          ...cellResult(request.date, lat + step / 2, lng + step / 2)
+          east: cellEast,
+          ...cellResult(request.date, sampleLat, sampleLng)
         });
 
         if (performance.now() - lastYield > YIELD_INTERVAL_MS) {
@@ -101,14 +100,6 @@ function cellResult(date: string, lat: number, lng: number): CellResult {
 
 function yieldToMessageQueue(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function stepForZoom(zoom: number): number {
-  if (zoom <= 2) return 6;
-  if (zoom <= 3) return 4;
-  if (zoom <= 5) return 2;
-  if (zoom <= 6) return 1;
-  return 0.5;
 }
 
 function clamp(value: number, min: number, max: number): number {
