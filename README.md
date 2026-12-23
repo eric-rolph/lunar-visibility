@@ -1,8 +1,10 @@
 # Lunar Crescent Visibility Map
 
-Global first-crescent lunar visibility map, First-Person Sky Finder, and point ephemeris API using the Yallop q and Odeh V criteria.
+See where in the world the first thin crescent Moon after a new moon should be visible, and where to look for it from your own spot.
 
 Live app: **[lunar-visibility.pages.dev](https://lunar-visibility.pages.dev)**
+
+The forecast uses two published criteria, Yallop q and Odeh V. Real sightings still depend on haze, a clear horizon, eyesight, experience, and knowing exactly where to look.
 
 ## What It Does
 
@@ -11,6 +13,8 @@ Live app: **[lunar-visibility.pages.dev](https://lunar-visibility.pages.dev)**
 - **First-Person Sky Finder:** Interactive 76°-FOV horizon view at the computed best viewing time. Draws the twilight gradient, sunset glow, 0° horizon with compass ticks, altitude gridlines, Sun azimuth/altitude marker (including a below-horizon indicator), and an oriented Moon crescent with arm's-length hand-measure guidance (fingers/fists high and degrees left or right of sunset). Drag horizontally or use `←`/`→` arrow keys (`Shift` for 15° steps) to scan 360°, and press `Home`, `0`, `Esc`, or the **Center** button to snap back to the Moon.
 
 ## Local Development
+
+You need [Node.js](https://nodejs.org) 22.12 or later. Run the two servers in separate terminals.
 
 ```bash
 npm install
@@ -44,4 +48,8 @@ GitHub Actions deploy on pushes to `main` and expect two repository secrets:
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
 
-`worker.yml` deploys the Worker when `worker/**`, `shared/**`, or `openapi.json` change. `pages.yml` builds `dist/` and deploys it as the `lunar-visibility` Pages project when `src/**` or `shared/**` change.
+`worker.yml` deploys the Worker when `worker/**`, `shared/**`, or `openapi.json` change. `pages.yml` builds `dist/` and deploys it as the `lunar-visibility` Pages project when `src/**` or `shared/**` change. Changes to the npm package files run both.
+
+## License
+
+[MIT](LICENSE)
